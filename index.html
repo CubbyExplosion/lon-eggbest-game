@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LON EGGBEST — Order Online</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #fdf9f2;
+    color: #222;
+    padding: 20px 12px 110px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .header .icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #17b3c9; color: #fff; display: flex;
+    align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
+  }
+  .header h1 { color: #17b3c9; font-size: 30px; font-weight: 900; margin: 0; line-height: 1; }
+  .header p { color: #f28c28; font-size: 14px; font-style: italic; font-weight: 600; margin: 4px 0 0; }
+
+  .steps {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; padding: 0; list-style: none;
+  }
+  .steps li {
+    background: #fff; border: 1px solid #e5e5e5; border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; color: #555;
+  }
+  .steps b { color: #17b3c9; }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 900px) {
+    .layout { grid-template-columns: 1fr 360px; align-items: start; }
+    .order-col { position: sticky; top: 16px; }
+    body { padding-bottom: 40px; }
+    .bottom-bar { display: none !important; }
+  }
+
+  .menu-col { display: flex; flex-direction: column; gap: 18px; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 16px 18px; }
+  .card h2 {
+    color: #17b3c9; font-size: 14px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 0 0 10px;
+  }
+  .item-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 0; border-bottom: 1px solid #f2f2f2; gap: 10px;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-name { font-size: 15px; font-weight: 500; color: #333; }
+  .item-price { font-size: 13px; color: #888; }
+  .stepper { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .stepper button {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid #ccc;
+    background: #fff; color: #666; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .stepper button.add { background: #17b3c9; border-color: #17b3c9; color: #fff; }
+  .stepper button:disabled { opacity: 0.3; cursor: default; }
+  .stepper .qty { width: 22px; text-align: center; font-weight: 700; font-size: 15px; }
+
+  .order-card h2 { color: #f28c28; }
+  .order-count { color: #999; font-size: 12px; margin: -6px 0 12px; }
+  .order-empty { color: #aaa; font-style: italic; font-size: 14px; text-align: center; padding: 16px 0; }
+  .line-item { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; gap: 8px; }
+  .line-item .q { color: #aaa; }
+  .line-item .amt { font-weight: 500; white-space: nowrap; }
+
+  .totals { border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 8px; }
+  .totals .row { display: flex; justify-content: space-between; font-size: 14px; color: #555; padding: 3px 0; }
+  .totals .discount { color: #f28c28; }
+  .grand-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 1px solid #eee; padding-top: 8px; margin-top: 6px;
+  }
+  .grand-total .label { font-weight: 700; }
+  .grand-total .amt { font-size: 26px; font-weight: 900; color: #17b3c9; }
+
+  label.field { display: block; font-size: 13px; font-weight: 600; color: #555; margin: 14px 0 4px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; font-size: 15px; padding: 10px 12px;
+    border: 1px solid #ccc; border-radius: 10px; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .voucher-row { display: flex; gap: 8px; }
+  .voucher-row input { text-transform: uppercase; }
+  .voucher-row button {
+    border: 1px solid #f28c28; background: #fff; color: #f28c28; font-weight: 700;
+    border-radius: 10px; padding: 0 14px; cursor: pointer; font-size: 14px;
+  }
+  .voucher-msg { font-size: 12px; margin: 4px 0 0; min-height: 15px; }
+  .voucher-msg.ok { color: #1a8f4a; }
+  .voucher-msg.bad { color: #c0392b; }
+
+  .btn-send {
+    width: 100%; margin-top: 16px; border: none; border-radius: 12px; padding: 14px;
+    background: #17b3c9; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
+  }
+  .btn-send:disabled { opacity: 0.4; cursor: default; }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-row button {
+    flex: 1; border-radius: 12px; padding: 10px; font-size: 14px; cursor: pointer;
+    background: #fff; border: 1px solid #17b3c9; color: #17b3c9; font-weight: 600;
+  }
+  .btn-row button.clear { flex: 0 0 auto; border-color: #e0e0e0; color: #888; }
+  .btn-row button:disabled { opacity: 0.4; cursor: default; }
+  .status { font-size: 13px; color: #555; text-align: center; margin: 10px 0 0; min-height: 16px; }
+
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: #fff;
+    border-top: 1px solid #e5e5e5; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .bottom-bar .sum { font-size: 13px; color: #777; }
+  .bottom-bar .sum b { display: block; font-size: 20px; color: #17b3c9; }
+  .bottom-bar a {
+    background: #f28c28; color: #fff; font-weight: 800; text-decoration: none;
+    border-radius: 12px; padding: 12px 18px; font-size: 15px;
+  }
+  footer { text-align: center; color: #aaa; font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="icon">🍳</div>
+      <div>
+        <h1>LON EGGBEST</h1>
+        <p>Order online</p>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li><b>1.</b> Pick your food</li>
+      <li><b>2.</b> Add your name and voucher</li>
+      <li><b>3.</b> Send the order to us</li>
+    </ol>
+
+    <div class="layout">
+      <div class="menu-col" id="menu"></div>
+
+      <div class="order-col" id="order">
+        <div class="card order-card">
+          <h2>Your Order</h2>
+          <p class="order-count" id="itemCount">No items yet</p>
+          <div id="lineItems"></div>
+          <div class="totals" id="totals"></div>
+
+          <label class="field" for="voucherInput">Voucher code (if you have one)</label>
+          <div class="voucher-row">
+            <input type="text" id="voucherInput" placeholder="e.g. EGG10" autocomplete="off" maxlength="12">
+            <button type="button" id="voucherBtn">Apply</button>
+          </div>
+          <p class="voucher-msg" id="voucherMsg"></p>
+
+          <label class="field" for="nameInput">Your name</label>
+          <input type="text" id="nameInput" placeholder="Who is this order for?" maxlength="40" autocomplete="off">
+
+          <label class="field" for="noteInput">Note (optional)</label>
+          <textarea id="noteInput" placeholder="Anything we should know?" maxlength="200"></textarea>
+
+          <button class="btn-send" id="sendBtn" type="button">Send order</button>
+          <div class="btn-row">
+            <button id="copyBtn" type="button">Copy order</button>
+            <button id="clearBtn" class="clear" type="button">Start over</button>
+          </div>
+          <p class="status" id="statusMsg"></p>
+        </div>
+      </div>
+    </div>
+
+    <footer>LON EGGBEST</footer>
+  </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div class="sum"><span id="barCount">0 items</span><b id="barTotal">RM0.00</b></div>
+    <a href="#order">View order</a>
+  </div>
+
+<script>
+  /* ================= SETTINGS — edit these ================= */
+  const SETTINGS = {
+    // Optional. Put a WhatsApp number here (country code first, numbers only,
+    // e.g. "60123456789") and "Send order" will open a WhatsApp chat to it.
+    // Leave it empty and "Send order" opens the phone's share menu instead,
+    // so the customer picks who to send it to.
+    whatsappNumber: "",
+    feePercent: 10,   // management fee
+    taxPercent: 6,    // tax
+  };
+
+  const MENU = {
+    "Combo Meals": [
+      { name: "The Package (any 3 items, no pancakes)", price: 65 },
+      { name: "Rise & Shine (Scrambler + Latte + Cereal)", price: 50 },
+      { name: "Hearty Beegg (Beegg + Mocha + Pan-fried Dumplings)", price: 57 },
+      { name: "Beggle Combo (Beggle + Chocer + Grilled Cheese)", price: 58 },
+      { name: "Regg Combo (Regg + Hot Milk + Pancake)", price: 69 },
+    ],
+    "Drinks": [
+      { name: "Chocer", price: 18 },
+      { name: "Latte", price: 15 },
+      { name: "Mocha", price: 20 },
+      { name: "Water", price: 5 },
+      { name: "Cold Water", price: 5 },
+      { name: "Hot Water", price: 5 },
+      { name: "Hot Milk", price: 10 },
+      { name: "Cold Milk", price: 7 },
+    ],
+    "Specialty Eggs": [
+      { name: "Scrambler", price: 25 },
+      { name: "Beegg", price: 32 },
+      { name: "Eggwhige", price: 30 },
+      { name: "Beggle", price: 25 },
+      { name: "Regg", price: 24 },
+    ],
+    "More": [
+      { name: "Pan-fried Dumplings (3 pcs)", price: 20 },
+      { name: "Grilled Cheese Sandwich", price: 30 },
+      { name: "Cereal", price: 25 },
+      { name: "Pancake (3 pcs)", price: 50 },
+      { name: "French Toast", price: 10 },
+    ],
+    "Add-ons": [
+      { name: "Butter", price: 5 },
+      { name: "Salt", price: 5 },
+      { name: "Pepper", price: 5 },
+      { name: "Ice", price: 5 },
+      { name: "Cheese", price: 10 },
+      { name: "Drink Refill", price: 20 },
+      { name: "Bread", price: 15 },
+      { name: "Bagel", price: 20 },
+      { name: "Small Hat", price: 20 },
+      { name: "Big Hat", price: 25 },
+      { name: "Paper", price: 5 },
+      { name: "Egg", price: 10 },
+      { name: "20 pcs Snack", price: 25 },
+    ],
+  };
+
+  // Voucher code -> percent off
+  const VOUCHERS = { EGG5: 5, EGG10: 10, EGG15: 15, EGG20: 20, EGG25: 25 };
+  /* ========================================================= */
+
+  const ITEMS = [];
+  for (const [cat, items] of Object.entries(MENU)) {
+    items.forEach((it) => ITEMS.push({ ...it, cat, id: ITEMS.length }));
+  }
+
+  let qty = {};
+  let voucherCode = "";
+  let voucherPercent = 0;
+  const orderNo = Math.random().toString(36).slice(2, 6).toUpperCase();
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => `RM${n.toFixed(2)}`;
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  function renderMenu() {
+    const menuEl = $("menu");
+    menuEl.innerHTML = "";
+    for (const cat of Object.keys(MENU)) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h2>${esc(cat)}</h2>` + ITEMS.filter((i) => i.cat === cat).map((i) => `
+        <div class="item-row">
+          <div>
+            <div class="item-name">${esc(i.name)}</div>
+            <div class="item-price">${fmt(i.price)}</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="minus" data-id="${i.id}" aria-label="Remove one ${esc(i.name)}" ${qty[i.id] > 0 ? "" : "disabled"}>−</button>
+            <span class="qty">${qty[i.id] || 0}</span>
+            <button type="button" class="add" data-id="${i.id}" aria-label="Add one ${esc(i.name)}">+</button>
+          </div>
+        </div>`).join("");
+      menuEl.appendChild(card);
+    }
+  }
+
+  $("menu").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    const delta = btn.classList.contains("add") ? 1 : -1;
+    qty[id] = Math.max(0, (qty[id] || 0) + delta);
+    renderMenu();
+    renderOrder();
+  });
+
+  function getTotals() {
+    const lineItems = ITEMS.filter((i) => qty[i.id] > 0)
+      .map((i) => ({ ...i, qty: qty[i.id], lineTotal: qty[i.id] * i.price }));
+    const subtotal = lineItems.reduce((s, i) => s + i.lineTotal, 0);
+    const discountAmt = (subtotal * voucherPercent) / 100;
+    const afterDiscount = subtotal - discountAmt;
+    const feeAmt = (afterDiscount * SETTINGS.feePercent) / 100;
+    const taxAmt = ((afterDiscount + feeAmt) * SETTINGS.taxPercent) / 100;
+    const total = afterDiscount + feeAmt + taxAmt;
+    const count = lineItems.reduce((s, i) => s + i.qty, 0);
+    return { lineItems, subtotal, discountAmt, feeAmt, taxAmt, total, count };
+  }
+
+  function renderOrder() {
+    const t = getTotals();
+    const countText = t.count === 0 ? "No items yet" : `${t.count} item${t.count === 1 ? "" : "s"}`;
+    $("itemCount").textContent = countText;
+    $("barCount").textContent = t.count === 0 ? "0 items" : countText;
+    $("barTotal").textContent = fmt(t.total);
+
+    $("lineItems").innerHTML = t.lineItems.length === 0
+      ? `<p class="order-empty">Tap + next to a menu item to add it here.</p>`
+      : t.lineItems.map((i) => `
+        <div class="line-item">
+          <span>${esc(i.name)} <span class="q">&times;${i.qty}</span></span>
+          <span class="amt">${fmt(i.lineTotal)}</span>
+        </div>`).join("");
+
+    $("totals").innerHTML = `
+      <div class="row"><span>Subtotal</span><span>${fmt(t.subtotal)}</span></div>
+      ${voucherPercent > 0 ? `<div class="row discount"><span>Voucher ${esc(voucherCode)} (${voucherPercent}% off)</span><span>&minus;${fmt(t.discountAmt)}</span></div>` : ""}
+      <div class="row"><span>Management fee (${SETTINGS.feePercent}%)</span><span>${fmt(t.feeAmt)}</span></div>
+      <div class="row"><span>Tax (${SETTINGS.taxPercent}%)</span><span>${fmt(t.taxAmt)}</span></div>
+      <div class="grand-total"><span class="label">Total</span><span class="amt">${fmt(t.total)}</span></div>`;
+
+    const empty = t.lineItems.length === 0;
+    $("sendBtn").disabled = empty;
+    $("copyBtn").disabled = empty;
+  }
+
+  function applyVoucher() {
+    const code = $("voucherInput").value.trim().toUpperCase();
+    const msg = $("voucherMsg");
+    if (!code) {
+      voucherCode = ""; voucherPercent = 0;
+      msg.textContent = ""; msg.className = "voucher-msg";
+    } else if (Object.prototype.hasOwnProperty.call(VOUCHERS, code)) {
+      voucherCode = code; voucherPercent = VOUCHERS[code];
+      msg.textContent = `Voucher added: ${voucherPercent}% off.`; msg.className = "voucher-msg ok";
+    } else {
+      voucherCode = ""; voucherPercent = 0;
+      msg.textContent = "That code didn't work. Check the spelling."; msg.className = "voucher-msg bad";
+    }
+    renderOrder();
+  }
+  $("voucherBtn").addEventListener("click", applyVoucher);
+  $("voucherInput").addEventListener("keydown", (e) => { if (e.key === "Enter") applyVoucher(); });
+
+  function buildOrderText() {
+    const t = getTotals();
+    const now = new Date();
+    const name = $("nameInput").value.trim();
+    const note = $("noteInput").value.trim();
+    const line = "------------------------------";
+    const out = [];
+    out.push("LON EGGBEST - NEW ORDER");
+    out.push(`Order #${orderNo}`);
+    out.push(`Name: ${name}`);
+    out.push(`${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+    out.push(line);
+    t.lineItems.forEach((i) => out.push(`${i.qty} x ${i.name} - ${fmt(i.lineTotal)}`));
+    out.push(line);
+    out.push(`Subtotal: ${fmt(t.subtotal)}`);
+    if (voucherPercent > 0) out.push(`Voucher ${voucherCode} (${voucherPercent}% off): -${fmt(t.discountAmt)}`);
+    out.push(`Management fee (${SETTINGS.feePercent}%): ${fmt(t.feeAmt)}`);
+    out.push(`Tax (${SETTINGS.taxPercent}%): ${fmt(t.taxAmt)}`);
+    out.push(`TOTAL: ${fmt(t.total)}`);
+    if (note) { out.push(line); out.push(`Note: ${note}`); }
+    return out.join("\n");
+  }
+
+  const setStatus = (m) => { $("statusMsg").textContent = m; };
+
+  async function copyOrder(doneMsg) {
+    try {
+      await navigator.clipboard.writeText(buildOrderText());
+      setStatus(doneMsg);
+      return true;
+    } catch (e) {
+      setStatus("Couldn't copy. Please take a screenshot of your order and send that to us.");
+      return false;
+    }
+  }
+
+  async function sendOrder() {
+    if (!$("nameInput").value.trim()) {
+      setStatus("Please type your name first.");
+      $("nameInput").focus();
+      return;
+    }
+    const text = buildOrderText();
+
+    if (SETTINGS.whatsappNumber) {
+      window.open(`https://wa.me/${SETTINGS.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
+      setStatus("WhatsApp opened. Press send there to finish your order.");
+      return;
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "LON EGGBEST order", text });
+        setStatus("Thank you! Your order is on its way to us.");
+      } catch (e) {
+        if (!(e && e.name === "AbortError")) {
+          await copyOrder("Order copied. Paste it into a message and send it to us.");
+        }
+      }
+      return;
+    }
+    await copyOrder("Order copied. Paste it into a message and send it to us.");
+  }
+
+  $("sendBtn").addEventListener("click", sendOrder);
+  $("copyBtn").addEventListener("click", () => copyOrder("Order copied."));
+  $("clearBtn").addEventListener("click", () => {
+    qty = {}; voucherCode = ""; voucherPercent = 0;
+    $("voucherInput").value = ""; $("voucherMsg").textContent = "";
+    $("noteInput").value = ""; setStatus("");
+    renderMenu(); renderOrder();
+  });
+
+  renderMenu();
+  renderOrder();
+</script>
+</body>
+</html>
